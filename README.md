@@ -19,7 +19,7 @@ StudioSpace lets studio owners list photography cyc walls, sound stages, podcast
 - **Wishlist, reviews and ratings** — saved studios per user with a unique compound index, one review per creator per studio, and aggregated `rating` / `reviewCount` recalculated with an `$avg` aggregation pipeline.
 - **Paginated search API** — text search, category, location, price range, capacity and six sort modes with `page` / `limit` metadata.
 - **Branded-ready metadata** — `/api/meta/categories` (live counts), `/api/meta/stats` (home page trust strip) and `/api/meta/upload` (optional imgbb proxy so the API key stays server-side).
-- **Serverless-first** — MongoDB connection and index creation are cached per Vercel instance, and `api/index.js` exposes the Express app as a single serverless function.
+- **Serverless-first** — MongoDB connection and index creation are cached per Vercel instance, and `index.js` is built as a single Vercel function.
 
 ---
 
@@ -31,7 +31,7 @@ StudioSpace lets studio owners list photography cyc walls, sound stages, podcast
 | Server | Express 5 |
 | Database | MongoDB Atlas (`mongodb` driver, no ODM) |
 | Auth | `jsonwebtoken` + `bcryptjs`, HTTPOnly cookie (`studiospace_token`) |
-| Hosting | Vercel (serverless function, `api/index.js`) |
+| Hosting | Vercel (serverless function, `index.js`) |
 | Validation | Hand-rolled validators in `src/lib/validate.js` |
 
 ---
@@ -146,8 +146,8 @@ All responses use a `{ success, message?, data?, pagination? }` envelope. Errors
 
 The repository is already serverless-ready:
 
-- `api/index.js` exports the Express app as the single Vercel function.
-- `vercel.json` rewrites every path to that function so Express keeps receiving the original URL (e.g. `/api/studios/123`).
+- `vercel.json` builds `index.js` as the single Vercel function and routes every path to it, so Express keeps receiving the original URL (e.g. `/api/studios/123`).
+- Source files are not deployed as static assets, so only the API function is publicly reachable.
 - The Mongo client + index creation are cached in module scope for warm invocations.
 
 ```bash
@@ -177,8 +177,8 @@ After deploying, verify `https://<your-project>.vercel.app/api/health` returns `
 ## Project structure
 
 ```
-api/index.js              Vercel serverless entry (default-exports the Express app)
-index.js                  Local listener (npm run dev)
+api/index.js              Optional serverless handler (default-exports the Express app)
+index.js                  Vercel function entry + local listener (npm run dev)
 src/app.js                Express app: CORS, JSON, cookies, routes, errors
 src/db.js                 Cached MongoDB connection + index creation
 src/lib/auth.js           JWT sign/verify, HTTPOnly cookie helpers, guards
