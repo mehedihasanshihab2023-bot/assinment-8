@@ -9,6 +9,7 @@ import wishlistRoutes from "./routes/wishlist.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
 import metaRoutes from "./routes/meta.routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
+import { isProduction } from "./lib/env.js";
 
 // Production origins always come from CLIENT_URLS. Loopback origins are only
 // added outside production so the deployed API never advertises a local URL.
@@ -22,7 +23,7 @@ function allowedOrigins() {
     .split(",")
     .map((item) => item.trim().replace(/\/$/, ""))
     .filter(Boolean);
-  const local = process.env.NODE_ENV === "production" ? [] : LOCAL_ORIGINS;
+  const local = isProduction() ? [] : LOCAL_ORIGINS;
   return [...new Set([...configured, ...local])];
 }
 
@@ -60,7 +61,7 @@ app.get("/", (req, res) => {
     version: "1.0.0",
     message: "Peer-to-peer creative workspace booking API.",
     docs: "/api",
-    ...(process.env.NODE_ENV === "production" ? {} : { uptime: process.uptime() }),
+    ...(isProduction() ? {} : { uptime: process.uptime() }),
   });
 });
 

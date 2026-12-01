@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { httpError } from "./http.js";
+import { isProduction } from "./env.js";
 
 export const AUTH_COOKIE = "studiospace_token";
 const TOKEN_TTL = process.env.JWT_EXPIRES_IN || "7d";
@@ -7,7 +8,7 @@ const TOKEN_TTL = process.env.JWT_EXPIRES_IN || "7d";
 const secret = () => {
   const value = process.env.JWT_SECRET;
   if (!value) {
-    if (process.env.NODE_ENV === "production") {
+    if (isProduction()) {
       throw Object.assign(
         new Error("JWT_SECRET is missing. Add it to the Vercel environment variables."),
         { status: 500 }
@@ -34,8 +35,6 @@ export function signToken(user) {
 export function verifyToken(token) {
   return jwt.verify(token, secret());
 }
-
-const isProduction = () => process.env.NODE_ENV === "production";
 
 /**
  * Challenge 1: the JWT lives in an HTTPOnly cookie so client JavaScript can
