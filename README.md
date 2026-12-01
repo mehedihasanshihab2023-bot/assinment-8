@@ -4,9 +4,9 @@ Peer-to-peer creative workspace and production studio sharing platform — REST 
 
 StudioSpace lets studio owners list photography cyc walls, sound stages, podcast lounges, music suites and workshops, while creators discover, filter, check availability and reserve hourly slots with transparent pricing.
 
-- **Client repo:** `https://github.com/<your-username>/studiospace-client`
-- **Live API:** `https://studiospace-server.vercel.app` _(`/api` lists every endpoint)_
-- **Live site:** `https://studiospace-client.vercel.app`
+- **Client repo:** `https://github.com/mehedihasanshihab2023-bot/A8`
+- **Live API:** `https://assinment-8-ten.vercel.app` _(`/api` lists every endpoint)_
+- **Live site:** `https://studiospace-one-mauve.vercel.app`
 
 ---
 
@@ -50,7 +50,7 @@ cp .env.example .env      # Windows: copy .env.example .env
 # 4. seed demo hosts, studios, bookings and reviews
 npm run seed              # add --reset to wipe studios/bookings/reviews first
 
-# 5. run the API on http://localhost:8000
+# 5. run the API on http://127.0.0.1:8000
 npm run dev
 ```
 
@@ -135,7 +135,7 @@ All responses use a `{ success, message?, data?, pagination? }` envelope. Errors
 
 ## Security & challenge implementations
 
-1. **HTTPOnly cookie JWT (Challenge 1).** `POST /api/auth/login` signs a JWT and stores it in a `HttpOnly; Secure; SameSite=None` cookie in production (`SameSite=Lax` on localhost). `POST /api/studios`, `PUT/PATCH/DELETE /api/studios/:id`, `POST /api/bookings` and every wishlist/review mutation require that cookie and answer `401 Unauthorized` otherwise. Ownership checks are enforced server-side, so `ownerEmail` can never be spoofed.
+1. **HTTPOnly cookie JWT (Challenge 1).** `POST /api/auth/login` signs a JWT and stores it in a `HttpOnly; Secure; SameSite=None` cookie in production (`SameSite=Lax` on loopback development origins). `POST /api/studios`, `PUT/PATCH/DELETE /api/studios/:id`, `POST /api/bookings` and every wishlist/review mutation require that cookie and answer `401 Unauthorized` otherwise. Ownership checks are enforced server-side, so `ownerEmail` can never be spoofed.
 2. **Overlap-safe booking engine (Challenge 2).** Before insert, the API queries `status ∈ {Pending, Confirmed}` with the half-open interval test `startTime < end && endTime > start`. Touching slots (`13:00–15:00` after `10:00–13:00`) are allowed, real overlaps return a descriptive `409`. Confirming a pending booking re-runs the same check so two pendings can never both become confirmed.
 3. **Theme system (Challenge 3).** Client-side responsibility; the API is theme-agnostic and works the same in light and dark mode.
 4. **Extras.** Passwords hashed with bcrypt, password policy enforced on the server, JWT expiry, CORS allow-list with credentials, Mongo indexes (unique email, unique `userEmail + studioId`, compound booking indexes), and `safe` public user serialisation that never returns the password hash.
@@ -163,7 +163,7 @@ Add these **Environment Variables** in the Vercel project before the first deplo
 MONGODB_URI   = mongodb+srv://...
 DB_NAME       = studiospace
 JWT_SECRET    = <48+ random characters>
-CLIENT_URLS   = https://your-client.vercel.app,http://localhost:3000
+CLIENT_URLS   = https://studiospace-one-mauve.vercel.app
 GOOGLE_CLIENT_ID = (optional)
 IMGBB_API_KEY    = (optional)
 ```

@@ -13,7 +13,7 @@ async function start() {
   }
 
   app.listen(port, () => {
-    console.log(`StudioSpace API listening on http://localhost:${port}`);
+    console.log(`StudioSpace API listening on port ${port}`);
   });
 }
 

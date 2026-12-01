@@ -10,10 +10,11 @@ import reviewRoutes from "./routes/review.routes.js";
 import metaRoutes from "./routes/meta.routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 
-const DEFAULT_ORIGINS = [
-  "http://localhost:3000",
-  "http://localhost:3001",
+// Production origins always come from CLIENT_URLS. Loopback origins are only
+// added outside production so the deployed API never advertises a local URL.
+const LOCAL_ORIGINS = [
   "http://127.0.0.1:3000",
+  "http://127.0.0.1:3001",
 ];
 
 function allowedOrigins() {
@@ -21,7 +22,8 @@ function allowedOrigins() {
     .split(",")
     .map((item) => item.trim().replace(/\/$/, ""))
     .filter(Boolean);
-  return [...new Set([...configured, ...DEFAULT_ORIGINS])];
+  const local = process.env.NODE_ENV === "production" ? [] : LOCAL_ORIGINS;
+  return [...new Set([...configured, ...local])];
 }
 
 const app = express();

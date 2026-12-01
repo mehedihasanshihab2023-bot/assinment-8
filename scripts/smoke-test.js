@@ -11,7 +11,7 @@ import "dotenv/config";
 import { ObjectId } from "mongodb";
 import { getDB } from "../src/db.js";
 
-const BASE = process.env.API_URL || "http://localhost:8000";
+const BASE = process.env.API_URL || "http://127.0.0.1:8000";
 const EMAIL = "creator@studiospace.com";
 const PASSWORD = "Creator123";
 
